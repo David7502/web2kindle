@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web2Kindle</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 400px;
+            margin: 80px auto;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        label {
+            font-weight: 500;
+            margin-bottom: 4px;
+            display: block;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        input:focus {
+            outline: none;
+            border-color: #0070f3;
+        }
+        button {
+            padding: 12px;
+            background: #0070f3;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        button:hover {
+            background: #005bb5;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        #message {
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 6px;
+            display: none;
+        }
+        #message.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+        #message.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <h1>📚 Web2Kindle</h1>
+    <form id="form">
+        <div>
+            <label for="url">URL de l'article</label>
+            <input type="url" id="url" name="url" placeholder="https://example.com/article" required>
+        </div>
+        <div>
+            <label for="email">Email Kindle</label>
+            <input type="email" id="email" name="email" placeholder="votre-kindle@kindle.com" required>
+        </div>
+        <button type="submit">Envoyer vers Kindle</button>
+    </form>
+    <div id="message"></div>
+
+    <footer style="margin-top: 40px; text-align: center; color: #666; font-size: 14px;">
+        All credit to <a href="https://github.com/megaconfidence/web2kindle/tree/main" target="_blank" style="color: #0070f3;">Confidence Okoghenun</a>
+    </footer>
+
+    <script>
+        const form = document.getElementById('form');
+        const message = document.getElementById('message');
+        const button = form.querySelector('button');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const url = document.getElementById('url').value;
+            const email = document.getElementById('email').value;
+            
+            button.disabled = true;
+            button.textContent = 'Envoi en cours...';
+            message.className = '';
+            message.style.display = 'none';
+
+            try {
+                const response = await fetch('/send', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url, email })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    message.textContent = '✅ Article envoyé ! Vérifiez votre Kindle.';
+                    message.className = 'success';
+                    form.reset();
+                } else {
+                    message.textContent = '❌ Erreur: ' + (data.message || response.statusText);
+                    message.className = 'error';
+                }
+            } catch (err) {
+                message.textContent = '❌ Erreur de connexion';
+                message.className = 'error';
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Envoyer vers Kindle';
+            }
+        });
+    </script>
+</body>
+</html>
